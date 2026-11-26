@@ -24,6 +24,14 @@ export const login = async (input: LoginInput) => {
   return response.data;
 };
 
+export const logout = async () => {
+  const response = await api.post<{ status: string; message: string }>(
+    "/auth/logout"
+  );
+
+  return response.data;
+};
+
 export const getMe = async () => {
   const response = await api.get<UserResponse>("/auth/me");
 

@@ -7,14 +7,14 @@ import {
   type ReactNode,
 } from "react";
 
-import { login as loginApi, getMe } from "../api/authApi";
+import { login as loginApi, logout as logoutApi, getMe } from "../api/authApi";
 import type { User, LoginInput } from "../types/auth";
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   login: (input: LoginInput) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -54,9 +54,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(response.data.user);
   };
 
-  const logout = () => {
-    localStorage.removeItem("token");
-    setUser(null);
+  const logout = async () => {
+    try {
+      await logoutApi();
+    } catch (error) {
+      // Logout bersifat best-effort terhadap pencatatan audit
+      console.warn("Gagal mengirim request logout ke server:", error);
+    } finally {
+      localStorage.removeItem("token");
+      setUser(null);
+    }
   };
 
   return (

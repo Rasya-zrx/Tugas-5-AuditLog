@@ -5,9 +5,9 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     if (window.confirm("Apakah kamu yakin ingin logout?")) {
-      logout();
+      await logout();
       navigate("/");
     }
   };
@@ -36,6 +36,12 @@ export default function Navbar() {
           <Link to="/" className="btn btn-link">
             Daftar Kantin
           </Link>
+
+          {user && user.role === "admin" && (
+            <Link to="/audit-logs" className="btn btn-link">
+              🛡️ Audit Log
+            </Link>
+          )}
 
           {user && (user.role === "admin" || user.role === "owner") && (
             <Link to="/stalls/create" className="btn btn-sm btn-primary">
@@ -74,4 +80,3 @@ export default function Navbar() {
     </nav>
   );
 }
-

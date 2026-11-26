@@ -138,10 +138,7 @@ export default function StallDetail() {
           <h1>{stall.name}</h1>
           <div className="detail-badges">
             {stall.isPopular && (
-              <span
-                className="detail-badge"
-                style={{ background: "#ffd600", color: "#333", fontWeight: 700 }}
-              >
+              <span className="detail-badge detail-badge-popular">
                 🔥 Populer
               </span>
             )}

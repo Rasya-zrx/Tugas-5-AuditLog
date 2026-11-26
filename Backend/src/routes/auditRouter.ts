@@ -1,16 +1,24 @@
 import { Router } from 'express';
 import { AuditController } from '../controllers/auditController.ts';
+import { authenticate, authorize } from '../middlewares/auth.ts';
+import { validate } from '../middlewares/validate.ts';
+import { auditIdParamSchema, auditQuerySchema } from '../schemas/auditSchema.ts';
 
 const auditRouter = Router();
-
 const auditController = new AuditController();
 
-auditRouter.get('/', (req, res) =>
-  auditController.getAuditLogs(req, res)
+auditRouter.use(authenticate, authorize('admin'));
+
+auditRouter.get(
+  '/',
+  validate(auditQuerySchema, 'query'),
+  auditController.getAuditLogs,
 );
 
-auditRouter.post('/', (req, res) =>
-  auditController.createAuditLog(req, res)
+auditRouter.get(
+  '/:id',
+  validate(auditIdParamSchema, 'params'),
+  auditController.getAuditLogById,
 );
 
 export { auditRouter };

@@ -4,6 +4,7 @@ import { getValidated } from "../middlewares/validate.ts";
 import { ForbiddenError } from "../errors/ForbiddenError.ts";
 import type { AuthUser } from "../services/tokenService.ts";
 import type { CreateStallInput, IdParam, StallQuery, UpdateStallInput } from "../schemas/stallSchema.ts";
+import { getRequestAuditContext } from "../utils/requestContext.ts";
 
 export class StallController {
   private stallService: StallService;
@@ -32,17 +33,23 @@ export class StallController {
     res.status(200).json({ status: "success", data: menus });
   };
 
-  createStall = async (_req: Request, res: Response): Promise<void> => {
+  createStall = async (req: Request, res: Response): Promise<void> => {
     const body = getValidated<CreateStallInput>(res, "body");
     const user = res.locals.authUser as AuthUser;
-    const stall = await this.stallService.createStall(body, user.id);
+    const reqContext = getRequestAuditContext(req);
+    const stall = await this.stallService.createStall(body, user.id, {
+      userId: user.id,
+      role: user.role,
+      ...reqContext,
+    });
     res.status(201).json({ status: "success", data: stall });
   };
 
-  updateStall = async (_req: Request, res: Response): Promise<void> => {
+  updateStall = async (req: Request, res: Response): Promise<void> => {
     const { id } = getValidated<IdParam>(res, "params");
     const body = getValidated<UpdateStallInput>(res, "body");
     const user = res.locals.authUser as AuthUser;
+    const reqContext = getRequestAuditContext(req);
 
     if (user.role === "owner") {
       const existing = await this.stallService.getStallById(id);
@@ -51,13 +58,23 @@ export class StallController {
       }
     }
 
-    const stall = await this.stallService.updateStall(id, body);
+    const stall = await this.stallService.updateStall(id, body, {
+      userId: user.id,
+      role: user.role,
+      ...reqContext,
+    });
     res.status(200).json({ status: "success", data: stall });
   };
 
-  deleteStall = async (_req: Request, res: Response): Promise<void> => {
+  deleteStall = async (req: Request, res: Response): Promise<void> => {
     const { id } = getValidated<IdParam>(res, "params");
-    const stall = await this.stallService.deleteStall(id);
+    const user = res.locals.authUser as AuthUser;
+    const reqContext = getRequestAuditContext(req);
+    const stall = await this.stallService.deleteStall(id, {
+      userId: user.id,
+      role: user.role,
+      ...reqContext,
+    });
     res.status(200).json({ status: "success", data: stall });
   };
 }

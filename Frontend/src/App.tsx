@@ -6,6 +6,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import CreateStall from "./pages/CreateStall";
 import EditStall from "./pages/EditStall";
+import AuditLogs from "./pages/AuditLogs";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/stalls/create" element={<CreateStall />} />
         <Route path="/stalls/:id/edit" element={<EditStall />} />
+        <Route path="/audit-logs" element={<AuditLogs />} />
       </Routes>
     </BrowserRouter>
   );
